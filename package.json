@@ -1,6 +1,6 @@
 {
   "name": "dsh-russian-voice-offline",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Offline Russian speech recognition for DeepSeek Harness Voice input: GigaAM v3 via sherpa-onnx, no cloud and no API keys",
   "type": "module",
@@ -8,6 +8,7 @@
   "icon": "./icon.svg",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./package.json": "./package.json",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
@@ -15,6 +16,7 @@
   },
   "files": [
     "index.js",
+    "client.js",
     "worker.js",
     "audio.js",
     "cordis.patch.yml",
@@ -32,6 +34,16 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-gateway",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-experimental-client-ui-voice-input"
+      ]
     }
   },
   "license": "MIT",

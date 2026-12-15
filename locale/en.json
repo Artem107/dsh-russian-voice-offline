@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Russian voice offline",
-    "description": "Local Russian speech recognition for Voice input powered by GigaAM v3 and sherpa-onnx. Audio stays on this computer; the model is downloaded once during the first setup."
+    "description": "Local Russian speech recognition for Voice input powered by GigaAM v3 and sherpa-onnx. The composer has an Offline/Online mode switch and a microphone settings shortcut. Audio stays on this computer when Offline is selected; the model is downloaded once during the first setup."
   }
 }
