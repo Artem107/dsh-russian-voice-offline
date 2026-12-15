@@ -1,5 +1,7 @@
 # Russian voice offline
 
+**English** | [Русский](https://github.com/Artem107/dsh-russian-voice-offline/blob/main/README.ru.md)
+
 Offline Russian speech recognition for **DeepSeek Harness**'s Voice input.
 
 This plugin registers a local `speech-to-text` provider backed by [GigaAM v3](https://github.com/salute-developers/GigaAM) (end-to-end CTC, ONNX int8) and [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). It plugs into the existing microphone button in the composer; after **Stop**, the recognized Russian text is inserted into the editable draft.
@@ -11,43 +13,147 @@ This plugin registers a local `speech-to-text` provider backed by [GigaAM v3](ht
 
 ## Requirements
 
-- DeepSeek Harness 0.3.x. The manifest declares `engines.dsh: "^0.3.0-rc.2"`; DSH 0.4 and later will refuse to load this version until it is updated.
+- DeepSeek Harness 0.3.x. The manifest declares `engines.dsh: "^0.3.0-rc.2"`; DSH 0.4 and later reject this version until it is updated.
 - The shipped **Voice input** bundle (`@deepseek-ai/dsh-experimental-voice-input-bundle`) enabled. The microphone UI, composer insertion, and authenticated speech transport come from that bundle.
-- The `sherpa-onnx-node` runtime that ships with DSH for its own SenseVoice provider. The plugin searches the DSH installation and the running launcher for it; an explicit override is available through `GIGAAM_SHERPA_PATH`.
-- Provider self-test verified with DSH 0.3.0-rc.2's sherpa-onnx runtime on Windows x64; other platforms are untested here.
+- The `sherpa-onnx-node` runtime that ships with DSH for its own SenseVoice provider. The plugin searches the DSH installation and the running launcher for it; `GIGAAM_SHERPA_PATH` is an explicit override.
+- Provider registration, preparation, and transcription were verified through DSH 0.3.0-rc.2's speech service on Windows x64. Other platforms are untested here.
 
-## Install
+## Installation
 
-1. Make sure **Voice input** is installed and enabled in **Plugins** (the shipped experimental bundle).
-2. In **Plugins → Installed → Add plugin**, install this package from its local checkout directory. An agent can do the same with `plugin_manager` and the absolute package directory.
-3. Enable the bundle if the plugin manager has not enabled it already.
+This plugin is a provider for DSH's Voice input; it does not add its own microphone button.
 
-The bundle patch does three things:
+### Step 1. Enable Voice input
 
-- sets `speech-to-text.defaultProvider` to `gigaam-v3-local`;
-- sets `autoOrder` to `gigaam-v3-local`, `deepseek-asr`, `sensevoice-local` and `language` to `ru`;
-- inserts the `speech-to-text-gigaam-ru` row with `dataRoot` under the DSH home.
+1. Open **Plugins** in DSH.
+2. Find the shipped **Voice input** bundle (`@deepseek-ai/dsh-experimental-voice-input-bundle`) and switch it on. If your build lists it as installable rather than installed, install it from the same page first.
+3. After activation the composer should show a microphone icon between the model selector and the Send button.
 
-The override of the `speech-to-text` row is intentional: the default is GigaAM, so an unprepared local model shows the setup prompt instead of silently sending audio to a cloud provider. The Voice input details page can still select another provider or language; a saved choice wins over these defaults.
+Without this bundle the `speech-to-text` service is absent and the plugin cannot register its recognizer. You can enable Voice input before or after installing this plugin; if the provider does not activate, re-enable the plugin or restart DSH.
 
-## First setup
+### Step 2. Install Russian voice offline
 
-Click the microphone in the composer, or open **Plugins → Installed → Voice input → details**. For the GigaAM provider, use **Download and prepare**. The preparation downloads two files, verifies their SHA-256, loads the model, and reports **Ready**. The microphone tooltip and the transcription status name the local provider once it is selected.
+Choose one of these methods.
 
-The default data directory is resolved by `dshHomePath('speech-to-text', 'gigaam')`, normally `~/.dsh/speech-to-text/gigaam`:
+#### Option A — from GitHub
 
-- `gigaam_v3_e2e_ctc_int8.onnx` — 319,869,121 bytes, SHA-256 `0aacb41f70f0f5aaac4b45dd430337b9e16b180f22c72af04db8516e7609c3c0`
-- `gigaam_v3_e2e_ctc_tokens.txt` — 2,006 bytes, SHA-256 `f8eb9b115e2748db9c40a5897cae11dd0678cc0b40fd7e25f8c43b3bf28715e4`
+This option works when the repository is public, or when your Plugin Manager can authenticate to GitHub.
 
-The files come from the pinned revision `6888903da215c7735f51101d939f3bfa679fb2b8` of [`Smirnov75/GigaAM-v3-sherpa-onnx`](https://huggingface.co/Smirnov75/GigaAM-v3-sherpa-onnx). `modelOrigins` defaults to Hugging Face followed by HF-Mirror; the source picker can restrict a preparation attempt to one advertised origin.
+1. Open **Plugins → Installed → Add plugin**.
+2. Enter the installation spec `github:Artem107/dsh-russian-voice-offline`. Some builds call this field the plugin spec or source.
+3. Start the installation and wait until the Plugin Manager reports it as installed.
+4. Make sure **Russian voice offline** is switched on.
 
-To install the model on an air-gapped machine, place both files in the data directory with those names and sizes. Existing files are accepted by size; every download is checked against the hashes above. Then open the Voice input details and let preparation verify and load the model.
+An agent can do the same with `plugin_manager` and the spec `github:Artem107/dsh-russian-voice-offline`. If the dialog does not accept GitHub specs, or the repository is private, use Option B.
 
-Once ready: click the microphone, speak Russian, and click **Stop**. The transcript is inserted into the draft; edit it if needed and send as usual. **Cancel** or `Escape` discards the recording.
+#### Option B — from a local checkout (verified)
+
+1. Clone the repository, or use an existing checkout:
+
+   ```bash
+   git clone https://github.com/Artem107/dsh-russian-voice-offline.git
+   ```
+
+   A private repository requires GitHub authentication for the clone. If you already have the folder, skip this command.
+
+2. In DSH open **Plugins → Installed → Add plugin** and select the checkout directory itself — the folder that contains `package.json`, `index.js`, and `cordis.patch.yml` — not its parent directory.
+3. Install and enable **Russian voice offline**.
+
+An agent can install the same checkout with `plugin_manager` `install_bundle` and the absolute package directory as the target.
+
+Local installation links the folder; it does not copy it. Keep the folder in place. If you move or delete it, reinstall the plugin from the new location or from GitHub. This is the installation method used to verify this plugin on Windows x64.
+
+### Step 3. Check the installation
+
+- **Plugins → Installed** lists **Russian voice offline** and the plugin is enabled.
+- The bundle inserts the `speech-to-text-gigaam-ru` row and overrides the defaults in the `speech-to-text` row.
+- The ready provider appears as **GigaAM v3 (RU, offline)** in the Voice input details.
+
+If the plugin page shows an error, or no provider appears, check that **Voice input** is installed and enabled. The bundle declares `speechToText` as a hard dependency; without the speech service it has nothing to register with.
+
+If the Plugin Manager reports an incompatible version, the running DSH is outside the supported range. Use DSH 0.3.x or install a compatible plugin release.
+
+### Step 4. Update and uninstall
+
+- **Local checkout:** pull the new files (`git pull`), then re-enable the plugin or restart DSH. Changes on disk are picked up at the next profile recomposition.
+- **GitHub install:** update or reinstall through the Plugin Manager when a new version is available.
+- **Uninstall:** disable or remove the plugin in **Plugins**. The downloaded model stays in the model cache; delete that directory if you want the disk space back. Uninstalling this plugin does not uninstall Voice input.
+
+After installation, continue with **First setup and model** below. The plugin cannot transcribe until the model files are present.
+
+## First setup and model
+
+The provider needs two model files. They are downloaded once and then verified and loaded locally.
+
+### Automatic setup
+
+1. Open **Plugins → Installed → Voice input → details**, or click the microphone in the composer.
+2. The setup area may say **Go to setup**; open the Voice input details. For the **GigaAM v3 (RU, offline)** provider, choose **Download and prepare**.
+3. The preparation downloads the files from Hugging Face or HF-Mirror, verifies their SHA-256, loads the model, and reports **Ready**.
+4. Go back to the composer, click the microphone, allow microphone access, speak, and click **Stop**. The transcript is inserted into the draft.
+
+The default data directory is resolved by `dshHomePath('speech-to-text', 'gigaam')`, normally `~/.dsh/speech-to-text/gigaam`. On Windows Desktop this is `%USERPROFILE%\.dsh\speech-to-text\gigaam`.
+
+The two files are:
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| `gigaam_v3_e2e_ctc_int8.onnx` | 319,869,121 | `0aacb41f70f0f5aaac4b45dd430337b9e16b180f22c72af04db8516e7609c3c0` |
+| `gigaam_v3_e2e_ctc_tokens.txt` | 2,006 | `f8eb9b115e2748db9c40a5897cae11dd0678cc0b40fd7e25f8c43b3bf28715e4` |
+
+They come from the pinned revision `6888903da215c7735f51101d939f3bfa679fb2b8` of [`Smirnov75/GigaAM-v3-sherpa-onnx`](https://huggingface.co/Smirnov75/GigaAM-v3-sherpa-onnx).
+
+### Manual and offline model installation
+
+If the machine is offline, download the two files on another machine and place them in the data directory with exactly those names. Every download made by the plugin is checked against the hashes above. Files already present are accepted by size; place the files before starting the setup, then press **Download and prepare** so the provider verifies and loads them.
+
+Linux or macOS:
+
+```bash
+mkdir -p ~/.dsh/speech-to-text/gigaam
+BASE=https://huggingface.co/Smirnov75/GigaAM-v3-sherpa-onnx/resolve/6888903da215c7735f51101d939f3bfa679fb2b8
+curl -L -o ~/.dsh/speech-to-text/gigaam/gigaam_v3_e2e_ctc_int8.onnx \
+  "$BASE/gigaam_v3_e2e_ctc_int8.onnx"
+curl -L -o ~/.dsh/speech-to-text/gigaam/gigaam_v3_e2e_ctc_tokens.txt \
+  "$BASE/gigaam_v3_e2e_ctc_tokens.txt"
+```
+
+Windows PowerShell:
+
+```powershell
+$dir = Join-Path $env:USERPROFILE '.dsh\speech-to-text\gigaam'
+New-Item -ItemType Directory -Force $dir | Out-Null
+$base = 'https://huggingface.co/Smirnov75/GigaAM-v3-sherpa-onnx/resolve/6888903da215c7735f51101d939f3bfa679fb2b8'
+curl.exe -L -o (Join-Path $dir 'gigaam_v3_e2e_ctc_int8.onnx') "$base/gigaam_v3_e2e_ctc_int8.onnx"
+curl.exe -L -o (Join-Path $dir 'gigaam_v3_e2e_ctc_tokens.txt') "$base/gigaam_v3_e2e_ctc_tokens.txt"
+```
+
+If the plugin was installed before the files were placed, trigger **Download and prepare** once or re-enable the plugin so it inspects the cache again.
+
+### Provider and language selection
+
+The bundle patch sets `speech-to-text.defaultProvider` to `gigaam-v3-local` and `language` to `ru`, so the GigaAM provider is selected explicitly by default. A saved provider or language choice in the Voice input details wins over these defaults. If the microphone is still using another recognizer, open **Plugins → Installed → Voice input → details** and choose **GigaAM v3 (RU, offline)** and Russian.
+
+The default download sources are Hugging Face followed by HF-Mirror. A manual source selection in the details restricts that preparation attempt to one source and disables fallback. The sources are configurable through `modelOrigins` (see Configuration).
+
+The bundle also sets `autoOrder` to `gigaam-v3-local`, `deepseek-asr`, `sensevoice-local`. Choosing **Automatic** in Voice input details may therefore select another ready provider, including a cloud provider, when the local model is not prepared. The default is an explicit GigaAM selection, not Automatic.
+
+## Usage
+
+1. Click the microphone in the composer.
+2. Allow microphone access if the system or browser asks for it.
+3. Speak Russian. The recording continues until you click **Stop**.
+4. Click **Stop**. The recognized text is inserted into the draft.
+5. Edit the transcript if needed and send the message normally. **Cancel** or `Escape` discards the recording.
+
+Voice input cancels an active capture when its window loses focus or the tab becomes hidden; keep the chat window focused while dictating.
+
+The Voice input transport caps one recording at 120 seconds and 4 MiB by default. The provider accepts up to `maxAudioSeconds` (300 by default); raising the provider limit alone does not raise the transport limit. To allow longer recordings, change the `api-speech-to-text` row as well.
 
 ## Configuration
 
-The row has no Config schema; the patch row configuration is the supported surface. To change a value, add an entry to the profile's patch layer:
+Provider and language choice are ordinary Voice input preferences and are saved through its details page. Advanced provider settings live in the provider's row configuration.
+
+The row has no Config schema; the patch row is the supported surface. To change a value, add an override entry to the profile patch:
 
 ```yaml
 - id: speech-to-text-gigaam-ru
@@ -56,7 +162,7 @@ The row has no Config schema; the patch row configuration is the supported surfa
     threads: 2
 ```
 
-A patch entry replaces the row's complete config, so keep `dataRoot` in an override.
+The profile patch is `cordis.patch.yml` in the profile directory, normally `~/.dsh/profiles/<profile>/cordis.patch.yml`; Desktop profiles usually use `~/.dsh/profiles/desktop/cordis.patch.yml`. Do not put this override in `cordis.yml`; that file is the empty profile root. A patch entry replaces the row's complete config, so keep `dataRoot` in an override. Save the file and restart DSH if the change is not picked up live.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -70,23 +176,17 @@ A patch entry replaces the row's complete config, so keep `dataRoot` in an overr
 | `progressIntervalMs` | `100` | Download progress publication interval. |
 | `debug` | `false` | Log each decoded window's text to the Host log. `GIGAAM_DEBUG=1` in the Host environment has the same effect. |
 
-`GIGAAM_SHERPA_PATH` can point to `sherpa-onnx-node/sherpa-onnx.js` when automatic resolution fails.
+`GIGAAM_SHERPA_PATH` can point to `sherpa-onnx-node/sherpa-onnx.js` when automatic resolution fails. Set it in the environment of the DSH Host process and restart DSH.
+
+## How it works
+
+The browser records the microphone through the Voice input UI and sends a canonical 16 kHz mono PCM16 WAV to the local DSH Host over the authenticated speech transport. The Host calls the selected provider. This plugin writes the WAV to a private worker message, where sherpa-onnx runs GigaAM v3 on the CPU, decodes long recordings in pause-aligned windows, and returns the final text. The text enters the ordinary composer draft; the plugin adds no message, tool, or prompt to the Agent.
 
 ## Privacy and network
 
-The plugin's only network access is the one-time HTTPS download of the two model files from the configured origins. Those requests carry no credentials, cookies, or telemetry. If the files are pre-seeded, the plugin makes no network requests at all.
+The plugin's only network access is the one-time HTTPS download of the two model files from the configured origins. Those requests carry no credentials, cookies, or telemetry. If the files are pre-seeded, the plugin makes no network requests at all. Set `debug: true` only when you want recognized window text written to the Host log; audio is never logged.
 
 The recording is sent from the browser to the local DSH Host over the authenticated Voice input transport, decoded in a worker thread, and not written to disk by this plugin. Audio never goes to an LLM or a transcription service. Recognized text enters the ordinary composer draft; when you send the message, it follows your normal model route. If you open DSH Web from another device, the audio travels between that browser and the Host as part of the normal DSH connection.
-
-## Model and credits
-
-- [GigaAM v3](https://github.com/salute-developers/GigaAM) by ai-sage — MIT license.
-- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) by k2-fsa — Apache-2.0 license.
-- ONNX conversion: [Smirnov75/GigaAM-v3-sherpa-onnx](https://huggingface.co/Smirnov75/GigaAM-v3-sherpa-onnx) — MIT license.
-- Prior art and integration validation: [OldSchool686/dsh-gigaam-stt](https://github.com/OldSchool686/dsh-gigaam-stt), an independent community plugin for the same model. This plugin is not affiliated with it; its public implementation informed the pause-window segmentation approach.
-- Voice input and the `speechToText` service are part of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
-
-The model files are not included in this repository. The plugin itself is MIT-licensed; see `LICENSE`.
 
 ## Limitations
 
@@ -97,19 +197,26 @@ The model files are not included in this repository. The plugin itself is MIT-li
 - DSH Voice input caps a recording at 120 seconds and 4 MiB by default. This plugin accepts up to `maxAudioSeconds`; raising the transport limits requires changing the `api-speech-to-text` row as well.
 - The first recording after the worker is released loads the model again. The idle timeout is configurable.
 - The speech-to-text service is experimental in DSH 0.3.x. Future DSH releases may require a compatible update of this bundle.
+- The composer microphone UI and its click flow belong to the shipped Voice input bundle and were not exercised during the automated provider verification.
 
 ## Troubleshooting
 
-- **`Could not find sherpa-onnx-node`** — set `GIGAAM_SHERPA_PATH` to the absolute path of `sherpa-onnx-node/sherpa-onnx.js` in the DSH installation, or install `sherpa-onnx-node` where Node resolution can find it.
+- **Could not find sherpa-onnx-node** — set `GIGAAM_SHERPA_PATH` to the absolute path of `sherpa-onnx-node/sherpa-onnx.js` in the DSH installation, or install `sherpa-onnx-node` where Node resolution can find it.
+- **Plugin page reports an incompatible version** — the DSH version is outside `^0.3.0-rc.2`; use DSH 0.3.x or a compatible plugin release.
+- **Plugin is installed but no provider appears** — enable the shipped Voice input bundle first. If it was enabled after this plugin, re-enable this plugin or restart DSH.
 - **Model download fails behind a firewall** — pick HF-Mirror in the source picker, configure another reachable `modelOrigins` entry, or pre-seed the files in `dataRoot`.
-- **No microphone or provider** — enable the shipped Voice input bundle first. This plugin does not add its own microphone control.
-- **Recognition still uses another provider** — a saved Voice input selection can override the bundle defaults. Open **Plugins → Installed → Voice input → details** and choose **GigaAM v3 (RU, offline)** and Russian.
+- **GigaAM model is not prepared** — open the Voice input details and use **Download and prepare**, or place the two files in `dataRoot` first.
+- **Recognition still uses another provider** — a saved Voice input selection can override the bundle defaults. Open **Plugins → Installed → Voice input → details** and choose **GigaAM v3 (RU, offline)** and Russian. Automatic selection can also choose another ready provider.
+- **No microphone or no microphone permission** — confirm Voice input is enabled and allow microphone access in the operating system. The button is provided by Voice input, not by this plugin.
 - **The first recording after a pause is slow** — the worker was released after idle time and is loading the model again.
 - **Recording cancels when the window loses focus** — Voice input cancels an active capture on window blur or a hidden tab; keep the chat window focused while dictating.
+- **Configuration changes are ignored** — edit the profile's `cordis.patch.yml` (not `cordis.yml`), include the complete `dataRoot` in the override, then restart DSH if the change is not live.
 
-## Self-test
+## Development and self-test
 
-The provider can be exercised without DSH through its worker:
+The provider can be exercised without DSH through its worker. The first run without a cached model downloads the two model files and verifies their hashes.
+
+Linux or macOS:
 
 ```bash
 GIGAAM_DATA_ROOT=/path/to/model-cache \
@@ -118,17 +225,23 @@ GIGAAM_SAMPLE=/path/to/16k-mono-sample.wav \
 node scripts/selftest.mjs
 ```
 
-Without `GIGAAM_SAMPLE`, the script decodes half a second of silence and requires an empty transcript. The first run without a cached model downloads the two model files and verifies their hashes.
+Windows PowerShell:
 
-## Русский
+```powershell
+$env:GIGAAM_DATA_ROOT = "$env:USERPROFILE\.dsh\speech-to-text\gigaam"
+$env:GIGAAM_SHERPA_PATH = "C:\path\to\node_modules\sherpa-onnx-node\sherpa-onnx.js"
+$env:GIGAAM_SAMPLE = "C:\path\to\sample.wav"
+node scripts/selftest.mjs
+```
 
-**Русская речь офлайн** — локальное распознавание русской речи для «Голосового ввода» DeepSeek Harness. Микрофон в поле ввода остаётся тем же; после кнопки **Stop** текст с пунктуацией и заглавными буквами вставляется в черновик.
+Without `GIGAAM_SAMPLE`, the script decodes half a second of silence and requires an empty transcript. `GIGAAM_SHERPA_PATH` is only needed when automatic resolution cannot find the runtime; under DSH the plugin normally resolves it from the installation. The script prints the transcript, audio duration, and inference duration.
 
-- Требуется DSH 0.3.x и включённый встроенный плагин **Голосовой ввод**.
-- Установите этот бандл из локальной папки через **Plugins → Installed → Add plugin**, включите его. Патч бандла делает провайдера `gigaam-v3-local` выбором по умолчанию и ставит язык `ru`.
-- При первой настройке нажмите на микрофон или откройте **Plugins → Installed → Голосовой ввод → details** и выберите **Download and prepare**. Модель (около 305 МиБ, два файла) один раз скачивается с Hugging Face или HF-Mirror и проверяется по SHA-256. Каталог по умолчанию — `~/.dsh/speech-to-text/gigaam`.
-- Дальше интернет для распознавания не нужен: звук обрабатывается на процессоре в локальном worker-процессе и не отправляется в облако. В сеть уходит только одноразовая загрузка модели.
-- Распознавание рассчитано на русский язык; английский не заявляется. Потоковой расшифровки нет — текст появляется после **Stop**. Ограничение записи по умолчанию — 120 секунд и 4 МиБ; лимит задаёт транспорт «Голосового ввода», а не этот плагин.
-- Если в настройках «Голосового ввода» ранее был выбран другой распознаватель, выберите **GigaAM v3 (RU, offline)** и язык «Русский».
-- Для полностью офлайн-установки положите два файла модели из раздела выше в `dataRoot` с теми же именами и размерами.
-- Справка по ошибкам и настройкам — в английской части выше; исходная модель и движок распространяются под лицензиями MIT и Apache-2.0 соответственно.
+## Model and credits
+
+- [GigaAM v3](https://github.com/salute-developers/GigaAM) by ai-sage — MIT license.
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) by k2-fsa — Apache-2.0 license.
+- ONNX conversion: [Smirnov75/GigaAM-v3-sherpa-onnx](https://huggingface.co/Smirnov75/GigaAM-v3-sherpa-onnx) — MIT license.
+- Prior art and integration validation: [OldSchool686/dsh-gigaam-stt](https://github.com/OldSchool686/dsh-gigaam-stt), an independent community plugin for the same model. This plugin is not affiliated with it; its public implementation informed the pause-window segmentation approach.
+- Voice input and the `speechToText` service are part of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
+
+The model files are not included in this repository. The plugin itself is MIT-licensed; see `LICENSE`.
