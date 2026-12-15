@@ -10,6 +10,7 @@ This plugin registers a local `speech-to-text` provider backed by [GigaAM v3](ht
 - No API keys, accounts, telemetry, or update checks.
 - After the one-time model download, recognition works completely offline.
 - CPU only; about 320 MB of model files and roughly 0.5 GB of RAM while loaded.
+- The composer adds an explicit **Offline/Online** recognition-mode switch and a **Microphone…** shortcut to the native Input device selector.
 
 ## Requirements
 
@@ -76,6 +77,7 @@ If the Plugin Manager reports an incompatible version, the running DSH is outsid
 
 - **Local checkout:** pull the new files (`git pull`), then re-enable the plugin or restart DSH. Changes on disk are picked up at the next profile recomposition.
 - **GitHub install:** update or reinstall through the Plugin Manager when a new version is available.
+- **Composer controls after an update:** refresh the DSH page (or re-enable the plugin) so the browser loads the current `client.js`. The Host provider reloads through profile recomposition.
 - **Uninstall:** disable or remove the plugin in **Plugins**. The downloaded model stays in the model cache; delete that directory if you want the disk space back. Uninstalling this plugin does not uninstall Voice input.
 
 After installation, continue with **First setup and model** below. The plugin cannot transcribe until the model files are present.
@@ -139,6 +141,17 @@ The bundle also sets `autoOrder` to `gigaam-v3-local`, `deepseek-asr`, `sensevoi
 
 ## Usage
 
+### Composer controls
+
+The voice controls in the composer toolbar work together with the microphone button:
+
+- **Offline | Online** selects the recognizer the microphone uses. **Offline** selects GigaAM v3 on this computer; its green dot and pressed state show that local recognition is active. **Online** selects the DeepSeek cloud recognizer; its amber dot and hover tooltip name the cloud provider. The choice is saved as the Voice input provider preference and survives a restart.
+- **Microphone…** opens the Voice input details page, where the native **Input device** selector lists the system default and the available microphones. Voice input remembers the chosen device and uses it for later recordings.
+
+These controls are absent when the shipped Voice input bundle is not active: there is no microphone service or speech Remote for them to drive. The Offline/Online switch only changes the selected provider; preparing a local model and signing in for cloud recognition remain separate steps.
+
+### Dictating
+
 1. Click the microphone in the composer.
 2. Allow microphone access if the system or browser asks for it.
 3. Speak Russian. The recording continues until you click **Stop**.
@@ -197,7 +210,8 @@ The recording is sent from the browser to the local DSH Host over the authentica
 - DSH Voice input caps a recording at 120 seconds and 4 MiB by default. This plugin accepts up to `maxAudioSeconds`; raising the transport limits requires changing the `api-speech-to-text` row as well.
 - The first recording after the worker is released loads the model again. The idle timeout is configurable.
 - The speech-to-text service is experimental in DSH 0.3.x. Future DSH releases may require a compatible update of this bundle.
-- The composer microphone UI and its click flow belong to the shipped Voice input bundle and were not exercised during the automated provider verification.
+- The composer microphone UI, the added Offline/Online switch, and the Microphone… button were registered in the client slot, but their visual and click behavior was not exercised during automated verification.
+- The **Microphone…** button opens the Input device selector in Voice input details; it does not open an inline device menu. The **Offline/Online** switch changes the selected provider, but it does not download the local model or sign in for cloud recognition.
 
 ## Troubleshooting
 
