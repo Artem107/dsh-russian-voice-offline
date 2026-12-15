@@ -1,6 +1,6 @@
 {
   "name": "dsh-russian-voice-offline",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Offline Russian speech recognition for DeepSeek Harness Voice input: GigaAM v3 via sherpa-onnx, no cloud and no API keys",
   "type": "module",
@@ -22,6 +22,7 @@
     "locale/*.json",
     "scripts/selftest.mjs",
     "README.md",
+    "README.ru.md",
     "LICENSE"
   ],
   "engines": {
