@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Russian voice offline",
+    "description": "Local Russian speech recognition for Voice input powered by GigaAM v3 and sherpa-onnx. Audio stays on this computer; the model is downloaded once during the first setup."
+  }
+}

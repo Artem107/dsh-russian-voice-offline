@@ -1,0 +1,10 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dsh-russian-voice-offline-bubble" x1="4" y1="4" x2="32" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2FB7A5"/>
+      <stop offset="1" stop-color="#1F7FA6"/>
+    </linearGradient>
+  </defs>
+  <path d="M11 4H25C28.866 4 32 7.13401 32 11V19C32 22.866 28.866 26 25 26H16.5L9.5 32V26H11C7.13401 26 4 22.866 4 19V11C4 7.13401 7.13401 4 11 4Z" fill="url(#dsh-russian-voice-offline-bubble)"/>
+  <path d="M13.5 25V11.5H18.8C21.4 11.5 23 12.9 23 15.3C23 17.7 21.4 19.1 18.8 19.1H13.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,16 @@
+# Requires the shipped Voice input bundle (@deepseek-ai/dsh-experimental-voice-input-bundle).
+# Install and enable Voice input first; this layer replaces the speech-to-text defaults so that
+# GigaAM v3 is selected for Russian and never silently falls back to a cloud provider.
+- id: speech-to-text
+  config:
+    defaultProvider: gigaam-v3-local
+    autoOrder:
+      - gigaam-v3-local
+      - deepseek-asr
+      - sensevoice-local
+    language: ru
+- insert:
+    - id: speech-to-text-gigaam-ru
+      name: dsh-russian-voice-offline
+      config:
+        dataRoot: !!js dshHomePath('speech-to-text', 'gigaam')
